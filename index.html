@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ملف الأعمال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    :root {
+      --gold: #b8973a;
+      --gold-light: #d4af5a;
+      --gold-pale: #f5edd6;
+      --dark: #0f0f13;
+      --dark-2: #161620;
+      --dark-3: #1e1e2a;
+      --dark-4: #252535;
+      --text-primary: #f0ede8;
+      --text-secondary: #a09a8e;
+      --text-muted: #6b6560;
+      --border: rgba(184,151,58,0.18);
+      --border-hover: rgba(184,151,58,0.45);
+      --card-bg: rgba(30,30,42,0.85);
+      --wa-green: #25D366;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--dark);
+      color: var(--text-primary);
+      direction: rtl;
+      text-align: right;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .4;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ── Selection ── */
+    ::selection { background: rgba(184,151,58,.3); color: #fff; }
+
+    /* ══════════════════════════════
+       NAV
+    ══════════════════════════════ */
+    .navbar-custom {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 900;
+      padding: 16px 0;
+      background: rgba(15,15,19,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: padding .3s;
+    }
+    .navbar-custom.scrolled { padding: 10px 0; }
+    .navbar-brand-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: -.5px;
+    }
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+      margin-inline-start: 6px;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .nav-cta {
+      font-family: 'Tajawal', sans-serif;
+      font-size: .88rem;
+      font-weight: 600;
+      padding: 8px 22px;
+      border-radius: 50px;
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      background: transparent;
+      cursor: pointer;
+      transition: all .3s;
+      text-decoration: none;
+    }
+    .nav-cta:hover {
+      background: var(--gold);
+      color: var(--dark);
+    }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 80px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 30% 60%, rgba(184,151,58,.07) 0%, transparent 60%),
+                  radial-gradient(ellipse 50% 50% at 80% 20%, rgba(184,151,58,.04) 0%, transparent 60%);
+    }
+
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(184,151,58,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184,151,58,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(184,151,58,.1);
+      border: 1px solid rgba(184,151,58,.3);
+      color: var(--gold-light);
+      font-size: .78rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 50px;
+      letter-spacing: .5px;
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.85;
+      max-width: 520px;
+      margin-bottom: 40px;
+    }
+
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .btn-gold {
+      font-family: 'Tajawal', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      padding: 14px 32px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--dark);
+      border: none;
+      cursor: pointer;
+      transition: all .3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(184,151,58,.4);
+      color: var(--dark);
+    }
+
+    .btn-outline-gold {
+      font-family: 'Tajawal', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 50px;
+      background: transparent;
+      color: var(--gold-light);
+      border: 1.5px solid rgba(184,151,58,.5);
+      cursor: pointer;
+      transition: all .3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-outline-gold:hover {
+      border-color: var(--gold-light);
+      background: rgba(184,151,58,.08);
+      color: var(--gold-light);
+    }
+
+    /* Hero stats */
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 52px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .hero-stat-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Hero visual */
+    .hero-visual {
+      position: relative;
+    }
+    .hero-card-mockup {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card-mockup::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; right: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+    .mockup-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .mockup-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .mockup-bars { display: flex; flex-direction: column; gap: 10px; }
+    .mockup-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .mockup-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+      border-radius: 4px;
+    }
+    .mockup-bar.w-80::after { width: 80%; }
+    .mockup-bar.w-60::after { width: 60%; }
+    .mockup-bar.w-90::after { width: 90%; background: linear-gradient(90deg, var(--gold-light) 0%, transparent 100%); }
+    .mockup-bar.w-45::after { width: 45%; }
+
+    .floating-badge {
+      position: absolute;
+      background: var(--dark-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .78rem;
+      color: var(--text-secondary);
+      backdrop-filter: blur(8px);
+    }
+    .floating-badge i { color: var(--gold); font-size: .9rem; }
+    .fb-1 { top: -20px; left: -30px; animation: float1 4s ease-in-out infinite; }
+    .fb-2 { bottom: -20px; right: -20px; animation: float2 5s ease-in-out infinite; }
+    @keyframes float1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes float2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+    /* ══════════════════════════════
+       SECTION HEADER
+    ══════════════════════════════ */
+    .section-eyebrow {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -.5px;
+    }
+    .section-divider {
+      width: 48px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      border-radius: 2px;
+      margin: 16px 0 0;
+    }
+
+    /* ══════════════════════════════
+       ABOUT
+    ══════════════════════════════ */
+    .about-section {
+      padding: 100px 0;
+      position: relative;
+    }
+    .about-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+    }
+
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(184,151,58,.08), transparent 70%);
+    }
+    .about-icon-big {
+      font-size: 6rem;
+      color: rgba(184,151,58,.05);
+      position: absolute;
+      bottom: 20px;
+      left: 30px;
+      pointer-events: none;
+    }
+    .about-text {
+      font-size: 1.08rem;
+      line-height: 2;
+      color: var(--text-secondary);
+    }
+    .about-text strong { color: var(--gold-light); font-weight: 700; }
+
+    .about-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(184,151,58,.08);
+      border: 1px solid rgba(184,151,58,.2);
+      color: var(--gold-light);
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+
+    /* ══════════════════════════════
+       PROJECTS
+    ══════════════════════════════ */
+    .projects-section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      transition: transform .4s cubic-bezier(.175,.885,.32,1.275), box-shadow .4s ease, border-color .4s ease;
+      backdrop-filter: blur(12px);
+      height: 100%;
+    }
+    .kpi-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(184,151,58,.25);
+      border-color: rgba(184,151,58,.35);
+    }
+
+    /* Image container */
+    .project-img-wrap {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      background: var(--dark-3);
+    }
+    .project-img-wrap picture,
+    .project-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .6s ease;
+    }
+    .kpi-card:hover .project-img-wrap img { transform: scale(1.04); }
+
+    .project-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(15,15,19,.85) 100%);
+    }
+
+    .project-num {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(15,15,19,.8);
+      border: 1px solid rgba(184,151,58,.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .project-body {
+      padding: 28px;
+      position: relative;
+    }
+
+    .project-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .project-desc {
+      font-size: .88rem;
+      color: var(--text-secondary);
+      line-height: 1.85;
+      margin-bottom: 22px;
+    }
+
+    .project-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      background: rgba(184,151,58,.1);
+      border: 1px solid rgba(184,151,58,.25);
+      padding: 9px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all .3s;
+    }
+    .project-cta:hover {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--dark);
+      border-color: transparent;
+      transform: translateX(-3px);
+    }
+    .project-cta i { transition: transform .3s; }
+    .project-cta:hover i { transform: translateX(-3px); }
+
+    .bg-icon-float {
+      position: absolute;
+      bottom: -10px;
+      left: -10px;
+      font-size: 5rem;
+      color: rgba(184,151,58,.04);
+      pointer-events: none;
+      transition: transform .4s ease, opacity .4s ease;
+    }
+    .kpi-card:hover .bg-icon-float {
+      transform: scale(1.2) rotate(-5deg);
+      opacity: 1;
+    }
+
+    /* Placeholder image style */
+    .img-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: rgba(184,151,58,.2);
+      font-size: .75rem;
+    }
+    .img-placeholder i { font-size: 2rem; }
+
+    /* ══════════════════════════════
+       CTA BAND
+    ══════════════════════════════ */
+    .cta-band {
+      padding: 90px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-band::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+    }
+    .cta-band-inner {
+      background: linear-gradient(135deg, var(--dark-3) 0%, var(--dark-4) 100%);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 60px 48px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+    .cta-band-inner::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(184,151,58,.12), transparent 70%);
+    }
+    .cta-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .cta-sub {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 36px;
+      max-width: 480px;
+      margin-inline: auto;
+      line-height: 1.8;
+    }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    .footer {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .footer-text {
+      font-size: .8rem;
+      color: var(--text-muted);
+    }
+    .footer-text span { color: var(--gold); }
+
+    /* ══════════════════════════════
+       WHATSAPP FLOAT
+    ══════════════════════════════ */
+    .wa-float {
+      position: fixed;
+      bottom: 28px;
+      left: 28px;
+      z-index: 9999;
+    }
+    .wa-btn {
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      background: var(--wa-green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      text-decoration: none;
+      box-shadow: 0 8px 30px rgba(37,211,102,.4);
+      transition: transform .3s, box-shadow .3s;
+      position: relative;
+    }
+    .wa-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 12px 40px rgba(37,211,102,.55);
+      color: #fff;
+    }
+    .wa-pulse {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--wa-green);
+      animation: waPulse 2s ease-out infinite;
+    }
+    @keyframes waPulse {
+      0% { transform: scale(1); opacity: .6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .wa-label {
+      position: absolute;
+      right: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--dark-3);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: .78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 50px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+    .wa-float:hover .wa-label { opacity: 1; }
+
+    /* ══════════════════════════════
+       SCROLL ANIMATIONS
+    ══════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 768px) {
+      .hero { padding-top: 90px; }
+      .hero-title { font-size: 2rem; }
+      .about-card { padding: 28px; }
+      .hero-stats { gap: 20px; }
+      .hero-stat-num { font-size: 1.5rem; }
+      .cta-band-inner { padding: 36px 24px; }
+      .project-body { padding: 20px; }
+    }
+
+    /* Top border glow on section */
+    .section-glow::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 1px;
+      background: var(--gold);
+      opacity: .4;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar-custom" id="mainNav">
+  <div class="container d-flex align-items-center justify-content-between">
+    <div class="navbar-brand-text">
+      منتجات رقمية
+      <span class="nav-dot"></span>
+    </div>
+    <a href="https://wa.me/966562848586?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%0A%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%B9%D9%85%D9%84" target="_blank" class="nav-cta">
+      <i class="fab fa-whatsapp me-1"></i> تواصل معي
+    </a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="hero-tag reveal">
+          <i class="fas fa-circle" style="font-size:.45rem;color:var(--gold);"></i>
+          واجهات عربية احترافية
+        </div>
+        <h1 class="hero-title reveal" style="transition-delay:.1s">
+          أصنع تجارب <span class="accent">رقمية</span><br>تخدم أهدافك
+        </h1>
+        <p class="hero-sub reveal" style="transition-delay:.2s">
+          منتجات رقمية تركّز على وضوح التجربة، كفاءة التشغيل، وحضور الهوية البصرية.
+        </p>
+        <div class="hero-btns reveal" style="transition-delay:.3s">
+          <a href="https://wa.me/966562848586?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%0A%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%B9%D9%85%D9%84" target="_blank" class="btn-gold">
+            <i class="fab fa-whatsapp"></i> ابدأ مشروعك
+          </a>
+          <a href="#projects" class="btn-outline-gold">
+            <i class="fas fa-layer-group"></i> الأعمال
+          </a>
+        </div>
+        <div class="hero-stats reveal" style="transition-delay:.4s">
+          <div>
+            <div class="hero-stat-num">7+</div>
+            <div class="hero-stat-label">مشروع منجز</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">100%</div>
+            <div class="hero-stat-label">واجهات عربية</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">RTL</div>
+            <div class="hero-stat-label">دعم كامل</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 offset-lg-1">
+        <div class="hero-visual reveal" style="transition-delay:.3s; padding: 40px 30px;">
+          <div class="floating-badge fb-1">
+            <i class="fas fa-check-circle"></i>
+            <span>واجهة عربية جاهزة</span>
+          </div>
+          <div class="hero-card-mockup">
+            <div class="mockup-dots">
+              <div class="mockup-dot" style="background:#ff5f57;"></div>
+              <div class="mockup-dot" style="background:#febc2e;"></div>
+              <div class="mockup-dot" style="background:#28c840;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+              <div style="font-size:.7rem; color:var(--text-muted);">لوحة التحكم</div>
+              <div style="display:flex; gap:6px;">
+                <div style="width:60px; height:6px; border-radius:3px; background:rgba(184,151,58,.15);"></div>
+                <div style="width:40px; height:6px; border-radius:3px; background:rgba(184,151,58,.1);"></div>
+              </div>
+            </div>
+            <div class="mockup-bars">
+              <div class="mockup-bar w-80"></div>
+              <div class="mockup-bar w-60"></div>
+              <div class="mockup-bar w-90"></div>
+              <div class="mockup-bar w-45"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;">
+              <div style="background:rgba(184,151,58,.06); border:1px solid var(--border); border-radius:10px; padding:12px;">
+                <div style="font-size:1.1rem; font-weight:800; color:var(--gold-light);">98%</div>
+                <div style="font-size:.65rem; color:var(--text-muted); margin-top:3px;">نسبة الإنجاز</div>
+              </div>
+              <div style="background:rgba(184,151,58,.06); border:1px solid var(--border); border-radius:10px; padding:12px;">
+                <div style="font-size:1.1rem; font-weight:800; color:var(--gold-light);">7</div>
+                <div style="font-size:.65rem; color:var(--text-muted); margin-top:3px;">مشاريع نشطة</div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-badge fb-2">
+            <i class="fas fa-mobile-alt"></i>
+            <span>متجاوب بالكامل</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section class="about-section" id="about">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="text-center mb-5 reveal">
+          <div class="section-eyebrow">نبذة</div>
+          <h2 class="section-title">من أنا</h2>
+          <div class="section-divider mx-auto"></div>
+        </div>
+        <div class="about-card reveal" style="transition-delay:.15s">
+          <div class="about-icon-big"><i class="fas fa-code"></i></div>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <div class="about-pill"><i class="fas fa-desktop fa-sm"></i> بوابات مؤسسية</div>
+            <div class="about-pill"><i class="fas fa-chart-bar fa-sm"></i> أنظمة إدارية</div>
+            <div class="about-pill"><i class="fas fa-th-large fa-sm"></i> لوحات متابعة</div>
+            <div class="about-pill"><i class="fas fa-layer-group fa-sm"></i> منصات تفاعلية</div>
+          </div>
+          <p class="about-text">
+            أطوّر <strong>منتجات رقمية عربية</strong> تركّز على وضوح التجربة، كفاءة التشغيل، وحضور الهوية البصرية. تشمل أعمالي البوابات المؤسسية، الأنظمة الإدارية، لوحات المتابعة، والمنصات التفاعلية، مع عناية خاصة ببناء واجهات عملية وسهلة الإدارة تدعم الاستخدام اليومي وتخدم أهداف الجهة بوضوح.
+          </p>
+          <div class="mt-4">
+            <a href="https://wa.me/966562848586?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%0A%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%B9%D9%85%D9%84" target="_blank" class="btn-gold" style="font-size:.88rem; padding:11px 26px;">
+              <i class="fab fa-whatsapp"></i> تواصل الآن
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROJECTS ══ -->
+<section class="projects-section section-glow" id="projects">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <div class="section-eyebrow">الأعمال</div>
+      <h2 class="section-title">الحجوزات والمشاريع</h2>
+      <div class="section-divider mx-auto"></div>
+    </div>
+    <div class="row g-4" id="projectsGrid"></div>
+  </div>
+</section>
+
+<!-- ══ CTA BAND ══ -->
+<section class="cta-band">
+  <div class="container">
+    <div class="cta-band-inner reveal">
+      <div class="section-eyebrow" style="margin-bottom:16px;">هل أنت جاهز؟</div>
+      <h2 class="cta-title">لنبني مشروعك <span style="background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">معاً</span></h2>
+      <p class="cta-sub">تواصل معي مباشرة عبر واتساب وسأكون معك لمناقشة فكرتك وتحويلها إلى منتج رقمي احترافي.</p>
+      <a href="https://wa.me/966562848586?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%0A%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%B9%D9%85%D9%84" target="_blank" class="btn-gold" style="font-size:1rem; padding:15px 36px;">
+        <i class="fab fa-whatsapp"></i> ابدأ مشروعك الآن
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+  <div class="container">
+    <p class="footer-text">جميع الأعمال من تصميم وتطوير <span>© 2025</span></p>
+  </div>
+</footer>
+
+<!-- ══ WHATSAPP FLOAT ══ -->
+<div class="wa-float">
+  <a href="https://wa.me/966562848586?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%0A%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%B9%D9%85%D9%84" target="_blank" class="wa-btn" aria-label="واتساب">
+    <div class="wa-pulse"></div>
+    <i class="fab fa-whatsapp"></i>
+  </a>
+  <div class="wa-label">تواصل معي</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+/* ══ Projects Data ══ */
+const projects = [
+  {
+    num: 1,
+    title: "نظام إداري موحّد لإدارة أعمال الوكالة",
+    desc: "نظام إداري موحّد لإدارة أعمال الوكالة من خلال واجهة تجمع الحجوزات، المشاريع، المالية، ولوحة التحكم في مسار واحد. يسهّل متابعة الطلب من الحجز حتى الإقفال المالي، مع عرض المؤشرات، حالات السداد، وتنظيم العمليات اليومية ضمن تجربة واضحة وسريعة للإدارة والتشغيل.",
+    icon: "fa-briefcase"
+  },
+  {
+    num: 2,
+    title: "بوابة مجمع النصار",
+    desc: "بوابة مؤسسية تخدم البيئة التعليمية والتحفيظية عبر مسارات تشمل التسجيل، القبول، بيانات الطلاب، بوابة العاملين، والإنجازات. تجمع بين الجانب الخدمي والإداري في منصة واحدة، مع تنظيم واضح للمحتوى، ولوحات متابعة، وقوالب تشغيل وتواصل تساعد على ضبط العمل وتسهيل المتابعة.",
+    icon: "fa-school"
+  },
+  {
+    num: 3,
+    title: "بوابة الموارد البشرية",
+    desc: "لوحة تشغيل داخلية لتنظيم أعمال الموارد البشرية، تبدأ من إدارة بيانات المتقدمين وتمتد إلى المتابعة والفرز والتقييم والتواصل. تتضمن مسارات عملية مثل نتائج المرشحين، إضافة المتقدمين، منظور HR، وحاسبة الرواتب، بما يجعل الإجراءات أكثر وضوحًا وأسهل في الإدارة والمتابعة اليومية.",
+    icon: "fa-users"
+  },
+  {
+    num: 4,
+    title: "متابعة الخطط التسويقية",
+    desc: "لوحة متابعة تحليلية لقياس الأداء التسويقي وتحويل المستهدفات إلى مؤشرات واضحة وسريعة القراءة. تعرض ملخصات يومية وشهرية وسنوية، ونسب الإنجاز، والفجوات، والمقارنات، بما يساعد على متابعة التنفيذ بصورة مستمرة وتحويل البيانات إلى أداة عملية تدعم القرار وتحسن وضوح الأداء.",
+    icon: "fa-chart-line"
+  },
+  {
+    num: 5,
+    title: "برنامج السرد",
+    desc: "نظام رقمي مخصص لإدارة السرد القرآني ومتابعة الجلسات والتقارير داخل بيئة تعليمية منظمة. يوفّر واجهة عربية واضحة تدعم الاستخدام السريع، والتنقل بين المسارات الأساسية، وعرض المؤشرات والتقارير الفورية، بما يجعل العمل أكثر دقة وسلاسة في التشغيل والمتابعة.",
+    icon: "fa-book-open"
+  },
+  {
+    num: 6,
+    title: "مجلة أسرة عائلية",
+    desc: "مجلة رقمية عائلية تُعنى بتوثيق الأخبار والإنجازات والمناسبات والذكريات داخل واجهة أنيقة ومنظمة. تركّز على تقديم المحتوى الأسري بأسلوب بصري واضح يسهّل التصفح ويمنح المواد طابعًا حيًا، لتكون مساحة رقمية تجمع التوثيق والعرض في صيغة أكثر ترتيبًا وجاذبية.",
+    icon: "fa-heart"
+  },
+  {
+    num: 7,
+    title: "بطولة الأبطال",
+    desc: "منصة رياضية لإدارة وعرض البطولات عبر واجهة تجمع الترتيب، المباريات، الهدافين، والإحصائيات مع لوحة إدارة مستقلة. تقدّم تجربة تفاعلية تسهّل متابعة البطولة وتشغيلها، وتمنح الحدث حضورًا رقميًا منظمًا يجمع بين العرض الجماهيري والإدارة التشغيلية في بيئة واحدة.",
+    icon: "fa-trophy"
+  }
+];
+
+const waLink = "https://wa.me/966562848586?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%0A%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%B9%D9%85%D9%84";
+
+function buildProjectCard(p) {
+  const delay = ((p.num - 1) % 3) * 0.1;
+  return `
+    <div class="col-lg-6 col-xl-4 reveal" style="transition-delay:${delay}s">
+      <div class="kpi-card">
+        <div class="project-img-wrap">
+          <picture>
+            <source media="(max-width: 767px)" srcset="${p.num}p.png">
+            <source media="(min-width: 768px)" srcset="${p.num}.png">
+            <img
+              src="${p.num}.png"
+              alt="${p.title}"
+              loading="lazy"
+              onerror="this.closest('.project-img-wrap').innerHTML='<div class=\\'img-placeholder\\'><i class=\\'fas fa-image\\'></i><span>${p.num}.png</span></div>'"
+            >
+          </picture>
+          <div class="project-img-overlay"></div>
+          <div class="project-num">${p.num}</div>
+        </div>
+        <div class="project-body">
+          <div class="bg-icon-float"><i class="fas ${p.icon}"></i></div>
+          <h3 class="project-title">${p.title}</h3>
+          <p class="project-desc">${p.desc}</p>
+          <a href="${waLink}" target="_blank" class="project-cta">
+            <i class="fab fa-whatsapp"></i>
+            تواصل بخصوص هذا المشروع
+            <i class="fas fa-arrow-right fa-sm"></i>
+          </a>
+        </div>
+      </div>
+    </div>`;
+}
+
+document.getElementById('projectsGrid').innerHTML = projects.map(buildProjectCard).join('');
+
+/* ══ Scroll Reveal ══ */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => observer.observe(el));
+
+/* ══ Navbar scroll ══ */
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 60);
+});
+</script>
+</body>
+</html>
